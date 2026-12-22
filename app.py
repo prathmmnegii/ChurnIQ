@@ -4,14 +4,7 @@ import joblib
 import numpy as np
 import pandas as pd
 import streamlit as st
-
-from sklearn.metrics import (
-    average_precision_score,
-    confusion_matrix,
-    precision_recall_curve,
-    roc_auc_score,
-    roc_curve,
-)
+from sklearn.metrics import confusion_matrix
 
 
 ROOT = Path(__file__).parent
@@ -178,7 +171,6 @@ def show_evaluation():
 
     actual = data["actual"]
     predicted = data["predicted"]
-    probability = data["probability"]
 
     st.subheader("Confusion matrix")
 
@@ -203,64 +195,82 @@ def show_evaluation():
         use_container_width=True,
     )
 
-    first, second = st.columns(2)
-
-    first.metric(
-        "ROC-AUC",
-        f"{roc_auc_score(actual, probability):.3f}",
+    st.caption(
+        "The matrix shows how many retained and churned customers "
+        "were classified correctly or incorrectly."
     )
-
-    second.metric(
-        "PR-AUC",
-        f"{average_precision_score(actual, probability):.3f}",
-    )
-
-    roc_tab, pr_tab = st.tabs(
-        [
-            "ROC curve",
-            "Precision–recall curve",
-        ]
-    )
-
-    with roc_tab:
-        false_positive_rate, true_positive_rate, _ = roc_curve(
-            actual,
-            probability,
-        )
-
-        st.line_chart(
-            pd.DataFrame(
-                {
-                    "False positive rate": false_positive_rate,
-                    "True positive rate": true_positive_rate,
-                }
-            ),
-            x="False positive rate",
-            y="True positive rate",
-        )
-
-    with pr_tab:
-        precision, recall, _ = precision_recall_curve(
-            actual,
-            probability,
-        )
-
-        st.line_chart(
-            pd.DataFrame(
-                {
-                    "Recall": recall,
-                    "Precision": precision,
-                }
-            ),
-            x="Recall",
-            y="Precision",
-        )
 
 
 st.set_page_config(
     page_title="ChurnIQ",
     page_icon="📊",
     layout="wide",
+)
+
+
+st.markdown(
+    """
+    <style>
+    [data-testid="stAppViewContainer"] {
+        background: linear-gradient(
+            135deg,
+            #08111f 0%,
+            #111827 55%,
+            #172554 100%
+        );
+        color: #e5e7eb;
+    }
+
+    [data-testid="stHeader"] {
+        background: rgba(0, 0, 0, 0);
+    }
+
+    [data-testid="stSidebar"] {
+        background: #0b1324;
+    }
+
+    h1, h2, h3 {
+        color: #f8fafc !important;
+        font-family: "Segoe UI", Arial, sans-serif;
+        letter-spacing: -0.02em;
+    }
+
+    p, label, [data-testid="stMarkdownContainer"] {
+        color: #cbd5e1;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    [data-testid="stMetric"] {
+        background: rgba(30, 41, 59, 0.78);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    [data-testid="stForm"] {
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 18px;
+        padding: 24px;
+    }
+
+    .stButton > button {
+        background: #38bdf8;
+        color: #082f49;
+        border: none;
+        border-radius: 10px;
+        font-weight: 700;
+        padding: 0.6rem 1.2rem;
+    }
+
+    .stButton > button:hover {
+        background: #7dd3fc;
+        color: #082f49;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
 
@@ -386,30 +396,6 @@ with prediction:
                 ],
             )
 
-            security = st.selectbox(
-                "Online security",
-                [
-                    "Yes",
-                    "No",
-                ],
-            )
-
-            paperless = st.selectbox(
-                "Paperless billing",
-                [
-                    "Yes",
-                    "No",
-                ],
-            )
-
-            senior = st.selectbox(
-                "Senior citizen",
-                [
-                    0,
-                    1,
-                ],
-            )
-
         submitted = st.form_submit_button(
             "Predict churn",
             type="primary",
@@ -419,7 +405,6 @@ with prediction:
         customer = pd.DataFrame(
             [
                 {
-                    "SeniorCitizen": senior,
                     "tenure": tenure,
                     "MonthlyCharges": monthly,
                     "TotalCharges": total,
@@ -427,8 +412,6 @@ with prediction:
                     "InternetService": internet,
                     "PaymentMethod": payment,
                     "TechSupport": support,
-                    "OnlineSecurity": security,
-                    "PaperlessBilling": paperless,
                 }
             ]
         )

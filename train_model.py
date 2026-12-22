@@ -21,7 +21,6 @@ ROOT = Path(__file__).parent
 DATA = ROOT / "data" / "telco_churn.csv"
 
 NUMERIC = [
-    "SeniorCitizen",
     "tenure",
     "MonthlyCharges",
     "TotalCharges",
@@ -32,8 +31,6 @@ CATEGORICAL = [
     "InternetService",
     "PaymentMethod",
     "TechSupport",
-    "OnlineSecurity",
-    "PaperlessBilling",
 ]
 
 FEATURES = NUMERIC + CATEGORICAL
@@ -53,15 +50,6 @@ def load_data():
             "CustomerID": "customerID",
             "TenureMonths": "tenure",
             "ChurnLabel": "Churn",
-        }
-    )
-
-    data["SeniorCitizen"] = data["SeniorCitizen"].replace(
-        {
-            "Yes": 1,
-            "No": 0,
-            "yes": 1,
-            "no": 0,
         }
     )
 
@@ -86,7 +74,9 @@ def load_data():
         )
     )
 
-    return data.dropna(subset=["Churn"])
+    return data.dropna(
+        subset=["Churn"]
+    )
 
 
 def make_model():
@@ -94,7 +84,9 @@ def make_model():
         [
             (
                 "fill",
-                SimpleImputer(strategy="median"),
+                SimpleImputer(
+                    strategy="median"
+                ),
             ),
             (
                 "scale",
@@ -107,7 +99,9 @@ def make_model():
         [
             (
                 "fill",
-                SimpleImputer(strategy="most_frequent"),
+                SimpleImputer(
+                    strategy="most_frequent"
+                ),
             ),
             (
                 "encode",
@@ -168,7 +162,9 @@ def main():
     model.fit(X_train, y_train)
 
     predictions = model.predict(X_test)
-    probabilities = model.predict_proba(X_test)[:, 1]
+    probabilities = model.predict_proba(
+        X_test
+    )[:, 1]
 
     metrics = pd.DataFrame(
         [
@@ -231,7 +227,9 @@ def main():
         "Created model.pkl, metrics.csv, and evaluation.csv"
     )
 
-    print(metrics.to_string(index=False))
+    print(
+        metrics.to_string(index=False)
+    )
 
 
 if __name__ == "__main__":
